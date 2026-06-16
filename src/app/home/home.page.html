@@ -1,0 +1,372 @@
+<ion-header>
+
+  <ion-toolbar>
+
+    <ion-title>
+       Gi-Bags
+    </ion-title>
+
+    <ion-buttons slot="end">
+
+      <ion-button>
+
+        <ion-icon name="heart"></ion-icon>
+
+        <ion-badge color="light">
+          {{ favoritos.length }}
+        </ion-badge>
+
+      </ion-button>
+
+      <ion-button (click)="abrirCarrito()">
+
+        <ion-icon name="bag-handle-outline"></ion-icon>
+
+        <ion-badge color="light">
+          {{ cantidadCarrito }}
+        </ion-badge>
+
+      </ion-button>
+
+    </ion-buttons>
+
+  </ion-toolbar>
+
+</ion-header>
+
+<ion-content>
+
+  <!-- BANNER -->
+
+  <div class="banner-principal">
+
+    <h1>🦋 Trendy Gi-Bags</h1>
+
+    <p>
+      Descubre los mejores bolsos para expresar mejor tu estilo ✨
+    </p>
+
+  </div>
+
+  <!-- BUSCADOR -->
+
+  <ion-searchbar
+    placeholder="Buscar bolso..."
+    (ionInput)="buscar($event)">
+  </ion-searchbar>
+
+  <!-- CATEGORIAS -->
+
+  <div class="categorias">
+
+    <div class="categoria">
+      🎀Casual
+    </div>
+
+    <div class="categoria">
+      ✨Premi
+    </div>
+
+    <div class="categoria">
+      👜Fashion
+    </div>
+
+  </div>
+
+  <!-- TOTAL -->
+
+  <ion-card class="total-card">
+
+    <ion-card-content>
+
+      <h2>
+
+        🛍 Total carrito:
+
+        $ {{ total * 4500 | number }}
+
+        COP
+
+      </h2>
+
+    </ion-card-content>
+
+  </ion-card>
+
+  <!-- PRODUCTOS -->
+
+  <div class="contenedor">
+
+    <ion-card
+      class="bolso-card"
+      *ngFor="let item of bolsosFiltrados"
+      (click)="verDetalle(item)">
+
+      <img
+        [src]="item.thumbnail"
+        class="imagen-bolso">
+
+      <ion-card-header>
+
+        <ion-card-title>
+
+          {{ item.title }}
+
+        </ion-card-title>
+
+        <ion-card-subtitle class="precio">
+
+          $ {{ item.price * 4500 | number }}
+
+          COP
+
+        </ion-card-subtitle>
+
+      </ion-card-header>
+
+      <ion-card-content>
+
+        <ion-button
+          fill="clear"
+          color="medium"
+          (click)="agregarFavorito(item); $event.stopPropagation()">
+
+          ❤️
+
+        </ion-button>
+
+      </ion-card-content>
+
+    </ion-card>
+
+  </div>
+
+  <!-- MODAL DETALLE -->
+
+  <ion-modal #modalDetalle>
+
+    <ng-template>
+
+      <ion-header>
+
+        <ion-toolbar>
+
+          <ion-title>
+            🦋 Trendy Bags
+          </ion-title>
+
+          <ion-buttons slot="end">
+
+            <ion-button (click)="cerrarModal()">
+
+              Cerrar
+
+            </ion-button>
+
+          </ion-buttons>
+
+        </ion-toolbar>
+
+      </ion-header>
+
+      <ion-content class="ion-padding">
+
+        <div class="detalle">
+
+          <div class="titulo-premium">
+
+            ✨ Colección Exclusiva ✨
+
+          </div>
+
+          <h2 class="nombre-bolso">
+
+            {{ bolsoSeleccionado?.title }}
+
+          </h2>
+
+          <img
+            [src]="bolsoSeleccionado?.thumbnail"
+            class="detalle-img">
+
+          <h1>
+
+            $ {{ bolsoSeleccionado?.price * 4500 | number }}
+
+            COP
+
+          </h1>
+
+          <ion-chip color="secondary">
+
+            {{ bolsoSeleccionado?.category }}
+
+          </ion-chip>
+
+          <ion-chip color="warning">
+
+            ⭐ {{ bolsoSeleccionado?.rating }}
+
+          </ion-chip>
+
+          <div class="mensaje-fashion">
+
+            💕 Encuentra el bolso perfecto para expresar tu estilo.
+            Luce increíble, siéntete segura y marca tendencia cada día.
+
+          </div>
+
+          <ion-button
+            expand="block"
+            fill="outline"
+            color="tertiary"
+            (click)="toggleDescripcion()">
+
+            {{ mostrarDescripcion ? 'Ocultar detalles' : 'Ver detalles del producto' }}
+
+          </ion-button>
+
+          <div *ngIf="mostrarDescripcion">
+
+            <p class="descripcion-real">
+
+              {{ bolsoSeleccionado?.description }}
+
+            </p>
+
+          </div>
+
+          <ion-button
+            expand="block"
+            color="secondary"
+            (click)="agregarCarrito(bolsoSeleccionado)">
+
+            🛍 Añadir a mi colección
+
+          </ion-button>
+
+        </div>
+
+      </ion-content>
+
+    </ng-template>
+
+  </ion-modal>
+
+  <!-- MODAL CARRITO -->
+
+  <ion-modal #modalCarrito>
+
+    <ng-template>
+
+      <ion-header>
+
+        <ion-toolbar>
+
+          <ion-title>
+
+            🛍 Mi Carrito
+
+          </ion-title>
+
+          <ion-buttons slot="end">
+
+            <ion-button (click)="cerrarCarrito()">
+
+              Cerrar
+
+            </ion-button>
+
+          </ion-buttons>
+
+        </ion-toolbar>
+
+      </ion-header>
+
+      <ion-content class="ion-padding">
+
+        <div *ngIf="carrito.length === 0">
+
+          <h2 style="text-align:center;">
+
+            👜 Tu carrito está vacío
+
+          </h2>
+
+        </div>
+
+        <ion-card
+          *ngFor="let item of carrito; let i = index">
+
+          <ion-card-content>
+
+            <img
+              [src]="item.thumbnail"
+              style="
+                height:120px;
+                display:block;
+                margin:auto;
+                object-fit:contain;">
+
+            <h3>
+
+              {{ item.title }}
+
+            </h3>
+
+            <p>
+
+              $ {{ item.price * 4500 | number }}
+
+              COP
+
+            </p>
+
+            <ion-button
+              expand="block"
+              color="danger"
+              (click)="eliminarProducto(i)">
+
+              🗑 Eliminar
+
+            </ion-button>
+
+          </ion-card-content>
+
+        </ion-card>
+
+        <ion-card *ngIf="carrito.length > 0">
+
+          <ion-card-content>
+
+            <h2>
+
+              Total:
+
+              $ {{ total * 4500 | number }}
+
+              COP
+
+            </h2>
+
+          </ion-card-content>
+
+        </ion-card>
+
+        <ion-button
+          expand="block"
+          color="success"
+          *ngIf="carrito.length > 0"
+          (click)="finalizarCompra()">
+
+          💳 Finalizar Compra
+
+        </ion-button>
+
+      </ion-content>
+
+    </ng-template>
+
+  </ion-modal>
+
+</ion-content>
